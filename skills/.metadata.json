@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "entries": {
+    "skillshare": {
+      "source": "github.com/runkids/skillshare/skills/skillshare",
+      "type": "github-subdir",
+      "installed_at": "2026-11-29T22:58:17.8647905+01:00",
+      "repo_url": "https://github.com/runkids/skillshare.git",
+      "subdir": "skills/skillshare",
+      "version": "6c0c31a",
+      "tree_hash": "08941b71f47167e4748484738aa2b40380b1f786",
+      "commit": "6c0c31a2d33dc2e836b8f2af304561044222dd7f",
+      "file_hashes": {
+        "SKILL.md": "sha256:af61a130bdbebf5cd7f5a42c2dde137339df6eb2fa20888bb9159e64998da7eb",
+        "references/TROUBLESHOOTING.md": "sha256:7e877c80232eb8402ed4172f3d6c2cd2d0a3e9ec86a6095ed02fd8e84de2159d",
+        "references/audit-review.md": "sha256:3df0bfe47f28cd3317e4f7115745136baed75f577d231e76cea8019792799280",
+        "references/audit.md": "sha256:4752ec7b8ba30a25316173dab036da5bcc196e9b78901c6f15c55c6a36ac9ffb",
+        "references/backup.md": "sha256:05720550514d0633b7033c5fee27b5203901a2afdd584a5237410740f09cb2bf",
+        "references/extras.md": "sha256:b13b5818c792713e846c8a0f5f5e8161e78d14a0ed1a0c3625633860708bd1f7",
+        "references/hooks.md": "sha256:44a1fbd06e3c252fd80825117d7601cc847acd8c18d2008cb4c41db99c65c023",
+        "references/init.md": "sha256:5f3b49d247f71d378566bb22d0bed02aa3034baa7d1b4ce9e58d9b7b20414590",
+        "references/install.md": "sha256:6ef1bbb869f74b1847300018308463b5015744a5a36c08e7f717b9328e166f6e",
+        "references/log.md": "sha256:00b27400550c1e3d905044ff3078cb6159897a87839a94875b361e1ae7820f56",
+        "references/mcp.md": "sha256:ece33e469ddee6e997602eedbe2354bb8d97cb0260b406c90762166674c828ce",
+        "references/memory-review.md": "sha256:c323689d719356a80ea5d67cc6c67f3fc9fe9d262cd23f39c467d6dafb0c3452",
+        "references/native-agents.md": "sha256:ab548000541c6cf9217b5662acb644410c0af18881253d0b8a1f7070b61b867d",
+        "references/plugins.md": "sha256:c94b2c9a0e1e9f481cffd2eca940c885f8d097a3d5ab1521c264e8c0ed2a0a64",
+        "references/status.md": "sha256:40e5f4a3996274c3c38477c767e4d1ef102e552bb6f8840716f9901cdb9f0631",
+        "references/sync.md": "sha256:37f1934d7164d8401c1be43ad5928276fb9a5376c8f165272cce7fa30757f1f0",
+        "references/targets.md": "sha256:8c00e51984adc2961c3765fe308051cfc7828731b7b63154b9829234ada86fb5",
+        "references/trash.md": "sha256:be44296a71b5785dd7468dfb123f23d649a70863577bb6b2a776c77d1192e0a3",
+        "scripts/run.sh": "sha256:ce5532a4ab4fc64f3fcc24a6af1775508020bcd0c5c1c3c20e023b65f5ce3131"
+      }
+    }
+  }
+}

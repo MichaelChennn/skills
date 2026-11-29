@@ -1,0 +1,2 @@
+# Keep skill files byte-identical on every machine (no CRLF conversion on Windows)
+* -text

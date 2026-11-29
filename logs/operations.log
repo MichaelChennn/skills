@@ -21,3 +21,6 @@
 {"ts":"2026-11-29T23:04:30+01:00","cmd":"check","args":{"errors":0,"repos_checked":0,"scope":"global","skills_checked":0,"updates_available":0},"status":"ok","ms":7}
 {"ts":"2026-11-29T23:04:30+01:00","cmd":"check","args":{"errors":0,"repos_checked":0,"scope":"global","skills_checked":0,"updates_available":0},"status":"ok","ms":422}
 {"ts":"2026-11-29T23:04:49+01:00","cmd":"diff","args":{"scope":"global"},"status":"ok","ms":219}
+{"ts":"2026-11-29T23:04:52+01:00","cmd":"push","args":{"message":"Update skills","pull":false},"status":"ok","ms":3599}
+{"ts":"2026-11-29T23:04:53+01:00","cmd":"diff","args":{"scope":"global"},"status":"ok","ms":114}
+{"ts":"2026-11-29T23:04:53+01:00","cmd":"diff","args":{"scope":"global"},"status":"ok","ms":207}

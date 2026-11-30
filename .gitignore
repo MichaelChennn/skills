@@ -4,3 +4,5 @@ logs/
 version-check.json
 backups/
 plugins/
+skill-version-check.json
+ui/

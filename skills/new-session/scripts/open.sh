@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # open.sh <agent-name> <label> <dir> [prompt-file] [root-pane]; see ../SKILL.md
-# TUI (HERDR_ENV=1) or app mode (HC_TERMINAL_ID). App mode ignores agent-name and root-pane.
+# TUI (HERDR_ENV=1), app mode (HC_TERMINAL_ID), or neither: then it prints the
+# command for the user to run. Only the TUI uses agent-name and root-pane.
 set -euo pipefail
 base=$1 label=$2 dir=$3 prompt=${4:-} pane=${5:-}
 [ -d "$dir" ] || { echo "no such directory: $dir" >&2; exit 1; }
@@ -25,9 +26,10 @@ open_app() {
     '{folder: $d, argv: ["claude", "--name", $l], focus: false} + (if $t == "" then {} else {task: $t} end)')
   if [ -n "$wt" ] && [ -z "$target" ]; then
     # A linked worktree without a space gets its own space, named after its folder.
-    cmd=space.new args=$(jq --arg m "$machine" --arg l "$label" '. + {machine: $m, tab: $l}' <<<"$args")
+    cmd=space.new args=$(jq --arg m "$machine" '. + {machine: $m}' <<<"$args")
   else
-    cmd=tab.new args=$(jq --arg s "${target:-$(jq -r .id <<<"$me")}" --arg l "$label" '. + {space: $s, name: $l}' <<<"$args")
+    # No tab name: the app shows the Claude session name, and follows /rename.
+    cmd=tab.new args=$(jq --arg s "${target:-$(jq -r .id <<<"$me")}" '. + {space: $s}' <<<"$args")
   fi
   out=$(herdr-app do "$cmd" "$args") || { echo "$cmd failed: $out" >&2; exit 1; }
   term=$(jq -er '.terminal' <<<"$out"); term=${term#*/}
@@ -44,9 +46,16 @@ open_app() {
   hc get "$term" | jq -c '{terminal: .address, where: .labels.where, status: .status.state, title, cwd: .foreground.cwd}'
 }
 
+print_cmd() {
+  # Outside Herdr nothing can open a terminal; the user runs this in a new one.
+  printf 'cd %q && claude --name %q' "$dir" "$label"
+  [ -z "$prompt" ] || printf ' "$(cat %q)"' "$(realpath "$prompt")"
+  echo
+}
+
 if [ "${HERDR_ENV:-}" != 1 ]; then
-  [ -n "${HC_TERMINAL_ID:-}" ] || { echo "not inside Herdr (TUI or app)" >&2; exit 1; }
-  open_app; exit
+  if [ -n "${HC_TERMINAL_ID:-}" ]; then open_app; else print_cmd; fi
+  exit
 fi
 
 # Herdr allows 32 characters; one for the first letter, up to three for "-NN".

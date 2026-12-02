@@ -8,17 +8,22 @@ base=$1 label=$2 dir=$3 prompt=${4:-} pane=${5:-}
 top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || true)
 
 open_app() {
-  local ls sp me machine target cmd args out term state i
+  local ls sp me machine wt target cmd args out term state i
   ls=$(herdr-app ls)
   sp=$(hc get "$HC_TERMINAL_ID" | jq -er '.labels["herdr.space"]')
   me=$(jq -ec --arg s "$sp" '[.spaces[] | select(.id == $s or (.id | endswith("/" + $s)))][0]' <<<"$ls")
   machine=$(jq -r '.machine // ""' <<<"$me")
-  target=$([ -z "$top" ] || jq -r --arg p "$top" --arg m "$machine" \
+  # Like the TUI: only a linked worktree goes to a space of its own; anything
+  # else opens beside the caller. A space's folder says where it was made, not
+  # what it is for, so the main checkout is never matched by folder.
+  wt=$([ -n "$top" ] &&
+    [ "$(git -C "$dir" rev-parse --absolute-git-dir)" != "$(cd "$dir" && realpath "$(git rev-parse --git-common-dir)")" ] &&
+    echo 1 || true)
+  target=$([ -z "$wt" ] || jq -r --arg p "$top" --arg m "$machine" \
     '[.spaces[] | select(.folder == $p and (.machine // "") == $m) | .id][0] // empty' <<<"$ls")
   args=$(jq -n --arg l "$label" --arg d "$dir" --rawfile t "${prompt:-/dev/null}" \
     '{folder: $d, argv: ["claude", "--name", $l], focus: false} + (if $t == "" then {} else {task: $t} end)')
-  if [ -z "$target" ] && [ -n "$top" ] &&
-    [ "$(git -C "$dir" rev-parse --absolute-git-dir)" != "$(cd "$dir" && realpath "$(git rev-parse --git-common-dir)")" ]; then
+  if [ -n "$wt" ] && [ -z "$target" ]; then
     # A linked worktree without a space gets its own space, named after its folder.
     cmd=space.new args=$(jq --arg m "$machine" --arg l "$label" '. + {machine: $m, tab: $l}' <<<"$args")
   else

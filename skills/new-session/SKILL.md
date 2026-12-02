@@ -87,8 +87,8 @@ on the same line. Then:
 ~/.claude/skills/new-session/scripts/open.sh <agent-name> "<label>" <dir> <prompt-file> [root-pane]
 ```
 
-The tab opens in the space that holds `<dir>`, else beside this session; in app
-mode a worktree with no space gets a new one. TUI: pass the root pane of a
+A worktree's tab opens in its own space; anything else opens beside this
+session. In app mode a worktree with no space gets a new one. TUI: pass the root pane of a
 worktree just created, so its first tab is used instead of a second one. The
 script leaves the user's focus where it is and returns once the new agent is
 working. If it exits non-zero, read the screen it names before resending (TUI:

@@ -102,21 +102,31 @@ def default_branch(repo):
 
 
 def make_worktree(repo, branch, is_new):
-    """Create (or reuse) the worktree for a branch and return its path."""
+    """Create (or reuse) the worktree for a branch. Returns its path and how
+    it was got, for the card."""
     found = existing_worktree(repo, branch)
     if found:
-        return found
+        return found, "existing worktree, reused"
     run("git", "fetch", "origin", cwd=repo)
     path = WORKTREE_ROOT / repo.name / branch.replace("/", "-")
     path.parent.mkdir(parents=True, exist_ok=True)
     if is_new:
         base = f"origin/{default_branch(repo)}"
         run("git", "worktree", "add", "-b", branch, str(path), base, cwd=repo)
+        how = f"new from {base}"
     else:
         # An existing branch, e.g. a PR's: git tracks origin/<branch> by itself.
         run("git", "worktree", "add", str(path), branch, cwd=repo)
+        how = "new worktree"
     link_included(repo, path)
-    return path
+    return path, how
+
+
+def checked_out(folder):
+    """The branch checked out in a folder, as the card shows it."""
+    out = subprocess.run(["git", "branch", "--show-current"], cwd=folder,
+                         capture_output=True, text=True).stdout.strip()
+    return out or "(detached HEAD)"
 
 
 def link_included(repo, worktree):
@@ -192,8 +202,9 @@ def main():
     ap.add_argument("--id", help="42, PR57 or IAMEAIN-12345; leave out for Self")
     ap.add_argument("--subject", required=True, help="short title in the user's language")
     ap.add_argument("--slug", help="english kebab-case, for a new branch")
-    ap.add_argument("--branch", help="existing branch to work on, e.g. a PR's")
-    ap.add_argument("--changes", action="store_true", help="the task changes the repo: open a worktree")
+    ap.add_argument("--branch", help="existing branch the task belongs to, e.g. an issue's or a PR's; "
+                                     "opens in its worktree, made if missing, with or without --changes")
+    ap.add_argument("--changes", action="store_true", help="the task commits: without --branch, make a new branch")
     ap.add_argument("--agent", default="claude", choices=["claude", "codex"])
     ap.add_argument("--skill", help="user-only skill to start with, e.g. mattpocock-skills:implement")
     ap.add_argument("--handoff", required=True)
@@ -206,7 +217,8 @@ def main():
     id_ = format_id(a.id)
     name = session_name(type_, id_, a.subject)
 
-    # Which branch, if any. Review never makes one; it uses the PR's.
+    # Which branch, if any. A task that belongs to a branch works in that
+    # branch's worktree, whether or not it commits. Review never makes one.
     branch, is_new = a.branch, False
     if a.changes and not branch:
         if type_ == "review":
@@ -216,13 +228,23 @@ def main():
         branch, is_new = new_branch(type_, id_, a.slug), True
 
     repo = main_checkout(os.getcwd())
-    if a.dry_run:
-        folder = (WORKTREE_ROOT / repo.name / branch.replace("/", "-")) if a.changes else Path.cwd()
+    if not branch:
+        folder, how = Path.cwd(), "current folder"
+    elif a.dry_run:
+        found = existing_worktree(repo, branch)
+        folder = found or WORKTREE_ROOT / repo.name / branch.replace("/", "-")
+        how = ("existing worktree, reused" if found
+               else f"new from origin/{default_branch(repo)}" if is_new else "new worktree")
     else:
+        folder = None
+    if not a.dry_run:
         handoff = Path(a.handoff)
         if not handoff.is_file() or handoff.stat().st_size == 0:
             sys.exit(f"empty or missing handoff: {handoff}")
-        folder = make_worktree(repo, branch, is_new) if a.changes else Path.cwd()
+        if branch:
+            folder, how = make_worktree(repo, branch, is_new)
+    # A folder other than this one gets its own space.
+    elsewhere = folder.resolve() != Path.cwd().resolve()
 
     prompt = f"Read {Path(a.handoff).resolve()} and follow it, beginning with First step"
     if a.skill:
@@ -238,7 +260,7 @@ def main():
     terminal = "-"
     if not a.dry_run:
         if os.environ.get("HC_TERMINAL_ID"):
-            terminal = herdr_open(folder, argv, prompt, tab_name, new_space=a.changes)
+            terminal = herdr_open(folder, argv, prompt, tab_name, new_space=elsewhere)
         else:
             # Outside Herdr: the user runs this in a new terminal.
             print("Run in a new terminal:")
@@ -247,7 +269,9 @@ def main():
     # The card the old session shows the user.
     print(f"Session  : {name}")
     print(f"Agent    : {a.agent}")
-    print(f"Branch   : {branch or '(none)'}{'  new from origin/' + default_branch(repo) if is_new else ''}")
+    # Always the branch the folder is on, so landing on main is never missed.
+    shown = checked_out(folder) if folder.exists() else branch
+    print(f"Branch   : {shown}  ({how})")
     print(f"Folder   : {folder}")
     print(f"Handoff  : {a.handoff}")
     print(f"Terminal : {terminal}")

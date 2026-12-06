@@ -40,9 +40,12 @@ Take the type from the user's words, else from the work; ask only when two fit a
 Other names to be decided:
 - **ID**: An issue number, `PR57`, a Jira ID, or nothing (the session gets `Self`).
 - **Subject**: A short title in the language the user writes in, without the type.
-- **Changes**: Whether the session will commit to this repo. If so it gets a worktree:
-  a new branch from the up-to-date default branch, or `--branch` for a PR's existing branch.
-  If not, it opens in a new tab beside this session, in this folder.
+- **Branch**: Which branch the task belongs to, e.g. the issue's or the PR's.
+  If it has one, pass `--branch`, whether or not the session commits: it opens in that branch's worktree, made if missing.
+  Never let "it does not commit" send it to this folder: this folder may be on another branch, or on main.
+- **Changes**: Whether the session will commit to this repo.
+  A task that commits and has no branch yet gets a new one from the up-to-date default branch.
+  A task with neither opens in a new tab beside this session, in this folder.
   If the user asked to finish the current branch first, do that and confirm it landed before step 4.
 - **Slug**: For a new branch: English, kebab-case, 2–5 words.
 
@@ -81,11 +84,13 @@ python3 <skill-dir>/scripts/open.py --type feat --id 42 --subject "登录页" \
   --slug login-page --changes --handoff "$TMPDIR/handoff-login-page.md"
 ```
 
-- `--changes` for a worktree; `--branch <b>` for an existing branch instead of `--slug`.
+- `--changes --slug <s>` for a new branch; `--branch <b>` for the branch the task belongs to, with or without `--changes`.
 - `--agent codex` only when the user asks for codex.
 - `--skill mattpocock-skills:<skill>` for a `*` skill.
 
 The script returns once the new session is working, and prints its card: session, agent, branch, folder, handoff, terminal.
+The branch line is the branch the folder is on, with how it was got: new, reused, or the current folder.
+If it says `main (current folder)` but the task belongs to a branch, the `--branch` was missed: tell the user.
 A new worktree gets symlinks to what the repo's `.worktreeinclude` lists: gitignored files it needs, such as `.env` or data folders.
 If the new session will need such files and the repo has no `.worktreeinclude`, tell the user.
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "New Name"
+  short_description: "Rename the current coding session"
+  default_prompt: "Use $new-name to rename this session."

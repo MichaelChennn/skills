@@ -1,6 +1,28 @@
 {
   "version": 1,
   "entries": {
+    "ego-browser": {
+      "source": "github.com/citrolabs/ego-lite/skills/ego-browser",
+      "type": "github-subdir",
+      "installed_at": "2026-12-08T17:59:32.538633949+01:00",
+      "repo_url": "https://github.com/citrolabs/ego-lite.git",
+      "subdir": "skills/ego-browser",
+      "version": "aa6659c",
+      "tree_hash": "cb90c1900b94fcd0b7d76d87714707699d4d9663",
+      "commit": "aa6659cf86bb3e0e16625baa1d5785bbad0e38f5",
+      "file_hashes": {
+        "SKILL.md": "sha256:d432beeff0dcb9ee21a7bc172c68afe0a4f9ebf9a12d2d4b7a1e4ce8b4f98ccb",
+        "agents/openai.yaml": "sha256:81a941e83feb556827d72aa98d7bc97a909294e386ff9f6a1817de92e8767b89",
+        "assets/composer-icon.png": "sha256:2822b28752520f2a5506cb0693c8db2fd1ec0345806454b5f92d999b84b5bc1f",
+        "assets/logo.png": "sha256:cec732e29ea3b03d8920b28d912306f43651186dc2f4a488800da9db0a50f993",
+        "references/clearing-state.md": "sha256:f22189d2c7c9c769f7884eb317704de9db4958a5b456690d78a978459767be94",
+        "references/install-macos.md": "sha256:59e7103d5a9f4e243f2562a21adb75ba6d1d6109d7b4d7fa3c137258c18a7316",
+        "references/install-windows.md": "sha256:a58334084fb2c531fd2065a0736a9d96f6d02ad49e4e4bd5d62efc6617dc4def",
+        "references/install.md": "sha256:c58027080a75aded7e637353ee19496a7d3ffbe0a0297e75fdec615cbde33c64",
+        "scripts/install.ps1": "sha256:79d03afb86802e0cb071d4cd42dddbc8f3cb61e26c529da89fb171ee0b40cd5a",
+        "scripts/install.sh": "sha256:0dcfb371dc37c61fb61cf31747d9c97f72f5b071147815857734d2096db9d2a3"
+      }
+    },
     "skillshare": {
       "source": "github.com/runkids/skillshare/skills/skillshare",
       "type": "github-subdir",
